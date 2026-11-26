@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up</title>
+</head>
+<body>
+  <form method="post" action="#" novalidate>
+    <h1>Sign up</h1>
+    <div class="field">
+      <label for="f-name">Name <span aria-hidden="true">*</span></label>
+      <input type="text" name="name" id="f-name" data-zod-field="name" required aria-describedby="f-name-hint f-name-error" minlength="3" maxlength="40">
+      <p class="hint" id="f-name-hint">Your full name</p>
+      <span class="error" id="f-name-error" aria-live="polite"></span>
+    </div>
+    <div class="field">
+      <label for="f-email">Email <span aria-hidden="true">*</span></label>
+      <input type="email" name="email" id="f-email" data-zod-field="email" required aria-describedby="f-email-error">
+      <span class="error" id="f-email-error" aria-live="polite"></span>
+    </div>
+    <div class="field">
+      <label for="f-website">Website</label>
+      <input type="url" name="website" id="f-website" data-zod-field="website" aria-describedby="f-website-error">
+      <span class="error" id="f-website-error" aria-live="polite"></span>
+    </div>
+    <div class="field">
+      <label for="f-age">Age <span aria-hidden="true">*</span></label>
+      <input type="number" name="age" id="f-age" data-zod-field="age" required aria-describedby="f-age-error" step="1" min="18" max="120">
+      <span class="error" id="f-age-error" aria-live="polite"></span>
+    </div>
+    <div class="field">
+      <label for="f-plan">Plan <span aria-hidden="true">*</span></label>
+      <select name="plan" id="f-plan" data-zod-field="plan" required aria-describedby="f-plan-error">
+        <option value="">Choose…</option>
+        <option value="free">free</option>
+        <option value="pro">pro</option>
+      </select>
+      <span class="error" id="f-plan-error" aria-live="polite"></span>
+    </div>
+    <div class="field checkbox">
+      <input type="checkbox" name="subscribed" id="f-subscribed" data-zod-field="subscribed" aria-describedby="f-subscribed-error" value="true">
+      <label for="f-subscribed">Subscribed</label>
+      <span class="error" id="f-subscribed-error" aria-live="polite"></span>
+    </div>
+    <div class="field">
+      <label for="f-joined">Joined <span aria-hidden="true">*</span></label>
+      <input type="date" name="joined" id="f-joined" data-zod-field="joined" required aria-describedby="f-joined-error">
+      <span class="error" id="f-joined-error" aria-live="polite"></span>
+    </div>
+    <fieldset>
+      <legend>Address</legend>
+      <div class="field">
+        <label for="f-address-city">Address.city <span aria-hidden="true">*</span></label>
+        <input type="text" name="address.city" id="f-address-city" data-zod-field="address.city" required aria-describedby="f-address-city-error">
+        <span class="error" id="f-address-city-error" aria-live="polite"></span>
+      </div>
+      <div class="field">
+        <label for="f-address-zip">Address.zip <span aria-hidden="true">*</span></label>
+        <input type="text" name="address.zip" id="f-address-zip" data-zod-field="address.zip" required aria-describedby="f-address-zip-error" pattern="^\d{5}$">
+        <span class="error" id="f-address-zip-error" aria-live="polite"></span>
+      </div>
+    </fieldset>
+    <p class="unsupported" role="note">Tags cannot be shown: ZodArray is not supported in v0.1.0.</p>
+    <button type="submit">Submit</button>
+  </form>
+  <script type="application/json" id="zod-messages">{"name":{"required":"This field is required.","minlength":"Use at least 3 characters.","maxlength":"Use at most 40 characters."},"email":{"required":"This field is required.","email":"Enter an email address."},"website":{"required":"This field is required.","url":"Enter a web address."},"age":{"required":"This field is required.","min":"Use a value of at least 18.","max":"Use a value of at most 120."},"plan":{"required":"This field is required."},"subscribed":{"required":"This field is required."},"joined":{"required":"This field is required.","date":"Enter a valid date."},"address.city":{"required":"This field is required."},"address.zip":{"required":"This field is required.","pattern":"The value does not match the required format."}}</script>
+  <script>(function () {
+  var messages = JSON.parse(document.getElementById("zod-messages").textContent);
+  var checks = [];
+  var form = null;
+  document.querySelectorAll("[data-zod-field]").forEach(function (input) {
+    var key = input.getAttribute("data-zod-field");
+    var out = document.getElementById("f-" + key.replace(/[^A-Za-z0-9_-]/g, "-") + "-error");
+    var m = messages[key] || {};
+    function check() {
+      var v = input.validity;
+      var msg = "";
+      if (v.valueMissing) msg = m.required;
+      else if (v.tooShort) msg = m.minlength;
+      else if (v.tooLong) msg = m.maxlength;
+      else if (v.patternMismatch) msg = m.pattern;
+      else if (v.rangeUnderflow) msg = m.min;
+      else if (v.rangeOverflow) msg = m.max;
+      else if (v.typeMismatch) msg = m[input.type] || "Enter a valid value.";
+      else if (v.badInput) msg = m.date || "Enter a valid value.";
+      input.setAttribute("aria-invalid", msg ? "true" : "false");
+      if (out) out.textContent = msg || "";
+      return !msg;
+    }
+    checks.push({ input: input, check: check });
+    form = form || input.form;
+    input.addEventListener("input", check);
+    input.addEventListener("blur", check);
+  });
+  // The form has novalidate, so nothing else stops an invalid submit: check every field, block it, and focus the first problem.
+  if (form) form.addEventListener("submit", function (event) {
+    var first = null;
+    checks.forEach(function (entry) { if (!entry.check() && !first) first = entry.input; });
+    if (first) { event.preventDefault(); first.focus(); }
+  });
+})();</script>
+</body>
+</html>
