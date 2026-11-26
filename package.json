@@ -1,0 +1,46 @@
+{
+  "name": "zod-to-html-form",
+  "version": "0.1.0",
+  "description": "Turn a Zod v3 schema into an accessible HTML form with native constraint validation, as a standalone page or a React component.",
+  "license": "MIT",
+  "author": "Justin Are",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "zod-form": "dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "zod": "^3.25.76"
+  },
+  "keywords": [
+    "zod",
+    "form",
+    "html",
+    "accessibility",
+    "react",
+    "cli"
+  ],
+  "repository": "https://github.com/jare20895/zod-to-html-form",
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/react": "^18.3.31",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.0"
+  }
+}
